@@ -2956,6 +2956,57 @@ spritetype *actDropObject(spritetype *pSprite, int nType) {
     return pSprite2;
 }
 
+// marius
+// drops object with an offset, so dropped objects don't overlap
+static spritetype *actDropObjectOffset(spritetype *pSprite, int nType, int maxDist = 512)
+{
+    spritetype *pDrop = actDropObject(pSprite, nType);
+    if (!pDrop)
+        return NULL;
+
+    // remember original position in case offset is not in playable area
+    int origX = pDrop->x;
+    int origY = pDrop->y;
+    int origZ = pDrop->z;
+    short origSect = pDrop->sectnum;
+
+    for (int tries = 0; tries < 8; tries++)
+    {
+        int ang = Random(2048);
+        int dist = Random(maxDist) + 48;
+        int dx = mulscale30(dist, Cos(ang));
+        int dy = mulscale30(dist, Sin(ang));
+
+        pDrop->x = origX + dx;
+        pDrop->y = origY + dy;
+
+        short newSect = origSect;
+        updatesector(pDrop->x, pDrop->y, &newSect);
+
+        // reject position if outside of map or inside a wall
+        if (newSect >= 0 && newSect < kMaxSectors && inside(pDrop->x, pDrop->y, newSect))
+        {
+            if (newSect != pDrop->sectnum)
+                ChangeSpriteSect(pDrop->index, newSect);
+            pDrop->z = getflorzofslope(newSect, pDrop->x, pDrop->y);
+
+            int top, bottom;
+            GetSpriteExtents(pDrop, &top, &bottom);
+            if (bottom >= pDrop->z)
+                pDrop->z -= bottom - pDrop->z;
+
+            return pDrop; // valid position found
+        }
+    }
+
+    // all tries failed, restore original position
+    pDrop->x = origX;
+    pDrop->y = origY;
+    pDrop->z = origZ;
+    return pDrop;
+}
+// end marius
+
 bool actHealDude(XSPRITE *pXDude, int a2, int a3)
 {
     dassert(pXDude != NULL);
@@ -3088,19 +3139,25 @@ void actKillDude(int nKillerSprite, spritetype *pSprite, DAMAGE_TYPE damageType,
                     if (!pPlayer->hasDoubleWeapon[kWeaponTommy])
                     {
                         // as long as we don't have double tommies increase the chance to drop a tommy
-                        if (nRand <= 50) actDropObject(pSprite, kItemWeaponTommygun);
-                        else if (nRand <= 70) actDropObject(pSprite, kItemAmmoTommygunFew);
+                        if (nRand <= 50 || !pPlayer->hasWeapon[kWeaponTommy]) actDropObjectOffset(pSprite, kItemWeaponTommygun);
+                        else if (nRand <= 70) actDropObjectOffset(pSprite, kItemAmmoTommygunFew);
                     }
                     else
                     {
-                        if (nRand <= 10) actDropObject(pSprite, kItemWeaponTommygun);
-                        else if (nRand <= 70) actDropObject(pSprite, kItemAmmoTommygunFew);
+                        if (nRand <= 10) actDropObjectOffset(pSprite, kItemWeaponTommygun);
+                        else if (nRand <= 70) actDropObjectOffset(pSprite, kItemAmmoTommygunFew);
                     }
                 }
                 else
                 {
-                    if (nRand <= 10) actDropObject(pSprite, kItemWeaponTommygun);
-                    else if (nRand <= 70) actDropObject(pSprite, kItemAmmoTommygunFew);
+                    if (nRand <= 10) actDropObjectOffset(pSprite, kItemWeaponTommygun);
+                    else if (nRand <= 70) actDropObjectOffset(pSprite, kItemAmmoTommygunFew);
+                }
+
+                if (gGameOptions.nDifficulty > 2)
+                {
+                    if (nRand <= 5) actDropObjectOffset(pSprite, kItemHealthMedPouch);
+                    else if (nRand <= 70) actDropObjectOffset(pSprite, kItemHealthRedPotion);
                 }
             }
             // end marius
@@ -3117,25 +3174,31 @@ void actKillDude(int nKillerSprite, spritetype *pSprite, DAMAGE_TYPE damageType,
             }
             else // extrablood code
             {
-                if (IsPlayerSprite(pKillerSprite)) 
+                if (IsPlayerSprite(pKillerSprite))
                 {
                     PLAYER *pPlayer = &gPlayer[pKillerSprite->type - kDudePlayer1];
                     if (!pPlayer->hasDoubleWeapon[kWeaponShotgun])
                     {
                         // as long as we don't have double shotguns increase the chance to drop a shotgun
-                        if (nRand <= 50) actDropObject(pSprite, kItemWeaponSawedoff);
-                        else if (nRand <= 70) actDropObject(pSprite, kItemAmmoSawedoffFew);
+                        if (nRand <= 50 || !pPlayer->hasWeapon[kWeaponShotgun]) actDropObjectOffset(pSprite, kItemWeaponSawedoff);
+                        else if (nRand <= 70) actDropObjectOffset(pSprite, kItemAmmoSawedoffFew);
                     }
                     else
                     {
-                        if (nRand <= 10) actDropObject(pSprite, kItemWeaponSawedoff);
-                        else if (nRand <= 70) actDropObject(pSprite, kItemAmmoSawedoffFew);
+                        if (nRand <= 10) actDropObjectOffset(pSprite, kItemWeaponSawedoff);
+                        else if (nRand <= 70) actDropObjectOffset(pSprite, kItemAmmoSawedoffFew);
                     }
                 }
                 else
                 {
-                    if (nRand <= 10) actDropObject(pSprite, kItemWeaponSawedoff);
-                    else if (nRand <= 70) actDropObject(pSprite, kItemAmmoSawedoffFew);
+                    if (nRand <= 10) actDropObjectOffset(pSprite, kItemWeaponSawedoff);
+                    else if (nRand <= 70) actDropObjectOffset(pSprite, kItemAmmoSawedoffFew);
+                }
+
+                if (gGameOptions.nDifficulty > 2)
+                {
+                    if (nRand <= 5) actDropObjectOffset(pSprite, kItemHealthMedPouch);
+                    else if (nRand <= 70) actDropObjectOffset(pSprite, kItemHealthRedPotion);
                 }
             }
             // end marius
@@ -3153,19 +3216,25 @@ void actKillDude(int nKillerSprite, spritetype *pSprite, DAMAGE_TYPE damageType,
                     if (!pPlayer->hasDoubleWeapon[kWeaponFlare])
                     {
                         // as long as we don't have double flarepistols increase the chance to drop a flarepistol
-                        if (nRand <= 50) actDropObject(pSprite, kItemWeaponFlarePistol);
-                        else if (nRand <= 70) actDropObject(pSprite, kItemAmmoFlares);
+                        if (nRand <= 50) actDropObjectOffset(pSprite, kItemWeaponFlarePistol);
+                        else if (nRand <= 70) actDropObjectOffset(pSprite, kItemAmmoFlares);
                     }
                     else
                     {
-                        if (nRand <= 10) actDropObject(pSprite, kItemWeaponFlarePistol);
-                        else if (nRand <= 50) actDropObject(pSprite, kItemAmmoFlares);
+                        if (nRand <= 10) actDropObjectOffset(pSprite, kItemWeaponFlarePistol);
+                        else if (nRand <= 50) actDropObjectOffset(pSprite, kItemAmmoFlares);
                     }
                 }
                 else
                 {
-                    if (nRand <= 10) actDropObject(pSprite, kItemWeaponFlarePistol);
-                    else if (nRand <= 50) actDropObject(pSprite, kItemAmmoFlares);
+                    if (nRand <= 10) actDropObjectOffset(pSprite, kItemWeaponFlarePistol);
+                    else if (nRand <= 50) actDropObjectOffset(pSprite, kItemAmmoFlares);
+                }
+
+                if (gGameOptions.nDifficulty > 2)
+                {
+                    if (nRand <= 5) actDropObjectOffset(pSprite, kItemHealthMedPouch);
+                    else if (nRand <= 70) actDropObjectOffset(pSprite, kItemHealthRedPotion);
                 }
             }
         }
@@ -3180,19 +3249,25 @@ void actKillDude(int nKillerSprite, spritetype *pSprite, DAMAGE_TYPE damageType,
                     if (!pPlayer->hasDoubleWeapon[kWeaponTesla])
                     {
                         // as long as we don't have double teslacannons increase the chance to drop a teslacannon
-                        if (nRand <= 50) actDropObject(pSprite, kItemWeaponTeslaCannon);
-                        else if (nRand <= 70) actDropObject(pSprite, kItemAmmoTeslaCharge);
+                        if (nRand <= 50) actDropObjectOffset(pSprite, kItemWeaponTeslaCannon);
+                        else if (nRand <= 70) actDropObjectOffset(pSprite, kItemAmmoTeslaCharge);
                     }
                     else
                     {
-                        if (nRand <= 10) actDropObject(pSprite, kItemWeaponTeslaCannon);
-                        else if (nRand <= 50) actDropObject(pSprite, kItemAmmoTeslaCharge);
+                        if (nRand <= 10) actDropObjectOffset(pSprite, kItemWeaponTeslaCannon);
+                        else if (nRand <= 50) actDropObjectOffset(pSprite, kItemAmmoTeslaCharge);
                     }
                 }
                 else
                 {
-                    if (nRand <= 10) actDropObject(pSprite, kItemWeaponTeslaCannon);
-                    else if (nRand <= 50) actDropObject(pSprite, kItemAmmoTeslaCharge);
+                    if (nRand <= 10) actDropObjectOffset(pSprite, kItemWeaponTeslaCannon);
+                    else if (nRand <= 50) actDropObjectOffset(pSprite, kItemAmmoTeslaCharge);
+                }
+
+                if (gGameOptions.nDifficulty > 2)
+                {
+                    if (nRand <= 5) actDropObjectOffset(pSprite, kItemHealthMedPouch);
+                    else if (nRand <= 70) actDropObjectOffset(pSprite, kItemHealthRedPotion);
                 }
             }
         }
@@ -3202,9 +3277,14 @@ void actKillDude(int nKillerSprite, spritetype *pSprite, DAMAGE_TYPE damageType,
             if (!VanillaMode()) // extrablood code
             {                
                 int nRand = Random(100);
-                if (nRand <= 10) actDropObject(pSprite, kItemAmmoTNTBundle);
-                else if (nRand <= 30) actDropObject(pSprite, kItemAmmoSawedoffFew);
-                else if (nRand <= 60) actDropObject(pSprite, kItemAmmoTommygunFew);
+                if (nRand <= 10) actDropObjectOffset(pSprite, kItemAmmoTNTBundle);
+                else if (nRand <= 30) actDropObjectOffset(pSprite, kItemAmmoSawedoffFew);
+                else if (nRand <= 60) actDropObjectOffset(pSprite, kItemAmmoTommygunFew);
+
+                if (gGameOptions.nDifficulty > 2)
+                {                
+                    if (nRand <= 10) actDropObjectOffset(pSprite, kItemHealthLifeEssense);
+                }
             }
         }
         break;

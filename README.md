@@ -14,6 +14,8 @@ Fork of the Reverse-engineered port of the Build game Blood [[NBlood](https://gi
 - Cultists have an increased chance to drop their weapons to accommodate the dual wield mechanic (Green cultists drop flarepistols and flares)
 - Zombies and butchers drop shells, bullets or a bundle of TNT
 - Akimbo powerup is replaced by Tempest, a new powerup that gives you 30 seconds of infinite ammo
+#### Survivability
+- On higher difficulties, cultists, zombies and butchers drop health items
 #### Misc
 - Configurable keyboard key to Quick Restart the current level
 

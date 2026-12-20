@@ -40,6 +40,7 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 #include "player.h"
 #include "view.h"
 #include "weapon.h" // marius, gunslinger mode
+#include "player.h" // marius, gunslinger mode
 
 CPlayerMsg gPlayerMsg;
 CCheatMgr gCheatMgr;
@@ -141,6 +142,8 @@ void SetDualWield(bool stat)
 {
     if (!VanillaMode()) // extrablood code
     {
+        const bool alreadyDual = IsDualWielding(gMe, gMe->curWeapon);
+
         if (stat)
         {
             for (int i = 0; i < kWeaponMax; i++)
@@ -157,8 +160,13 @@ void SetDualWield(bool stat)
                 gMe->hasDualWieldToggled[i] = 0;
             }            
         }
-        gMe->input.newWeapon = gMe->curWeapon;
-        WeaponRaise(gMe);
+
+        // don't raise again if already dual wielding
+        if (!alreadyDual)
+        {
+            gMe->input.newWeapon = gMe->curWeapon;
+            WeaponRaise(gMe);
+        }
     }
 }
 // end marius
