@@ -70,6 +70,7 @@ enum
 {
     kPlayerEffectPickup             = 0,
     kPlayerEffectPain,
+    kPlayerEffectRage,  // marius, tempest rage
     kPlayerEffectChoke,
     kPlayerEffectBlind,
     kPlayerEffectTilt,
@@ -230,6 +231,7 @@ struct PLAYER
     int                 tiltEffect;
     int                 visibility;
     int                 painEffect;
+    int                 rageEffect; // marius, tempest
     int                 blindEffect;
     int                 chokeEffect;
     int                 handTime;

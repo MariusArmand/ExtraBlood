@@ -385,6 +385,11 @@ uint32_t PLAYER::CalcNonSpriteChecksum(void)
     sum += tiltEffect&0xFFFFFFFF;
     sum += visibility&0xFFFFFFFF;
     sum += painEffect&0xFFFFFFFF;
+    // marius
+    // tempest rage
+    if (!VanillaMode())
+        sum += rageEffect&0xFFFFFFFF; // marius, tempest rage
+    // end marius
     sum += blindEffect&0xFFFFFFFF;
     sum += chokeEffect&0xFFFFFFFF;
     sum += handTime&0xFFFFFFFF;
@@ -485,7 +490,14 @@ char powerupActivate(PLAYER *pPlayer, int nPowerUp)
             WeaponRaise(pPlayer);
             break;
     }
-    sfxPlay3DSound(pPlayer->pSprite, 776, -1, 0);
+    // marius
+    // tempest
+    int nSound = 776; // default
+    if (!VanillaMode() && (nPowerUp + kItemBase == kItemTwoGuns))
+        nSound = 738; // laugh
+    sfxPlay3DSound(pPlayer->pSprite, nSound, -1, 0);
+    // end marius
+
     return 1;
 }
 
@@ -956,6 +968,11 @@ void playerStart(int nPlayer, int bNewLevel)
     pPlayer->tiltEffect = 0;
     pPlayer->visibility = 0;
     pPlayer->painEffect = 0;
+    // marius
+    // tempest rage
+    if (!VanillaMode())
+        pPlayer->rageEffect = 0;
+    // end marius
     pPlayer->blindEffect = 0;
     pPlayer->chokeEffect = 0;
     pPlayer->handTime = 0;
@@ -1501,7 +1518,8 @@ void PickUp(PLAYER *pPlayer, spritetype *pSprite)
                 if (nType == kItemTwoGuns) // replace guns akimbo pickup text
                     pItemText = "Tempest";
                 sprintf(buffer, "Picked up %s", pItemText);
-            }        
+            }
+            pPlayer->rageEffect = 250;
         }
         // end marius
     
@@ -2195,6 +2213,11 @@ void playerProcess(PLAYER *pPlayer)
     pPlayer->tiltEffect = ClipLow(pPlayer->tiltEffect-kTicsPerFrame, 0);
     pPlayer->visibility = ClipLow(pPlayer->visibility-kTicsPerFrame, 0);
     pPlayer->painEffect = ClipLow(pPlayer->painEffect-kTicsPerFrame, 0);
+    // marius
+    // tempest rage
+    if (!VanillaMode())
+        pPlayer->rageEffect = ClipLow(pPlayer->rageEffect-kTicsPerFrame, 0);
+    // end marius
     pPlayer->blindEffect = ClipLow(pPlayer->blindEffect-kTicsPerFrame, 0);
     pPlayer->pickupEffect = ClipLow(pPlayer->pickupEffect-kTicsPerFrame, 0);
     if (!pXSprite->health)
@@ -2620,6 +2643,7 @@ int playerEffectGet(PLAYER* pPlayer, int nEffect)
     {
         case kPlayerEffectTilt:     return pPlayer->tiltEffect;
         case kPlayerEffectPain:     return pPlayer->painEffect;
+        case kPlayerEffectRage:     return pPlayer->rageEffect; // marius, tempest rage
         case kPlayerEffectBlind:    return pPlayer->blindEffect;
         case kPlayerEffectPickup:   return pPlayer->pickupEffect;
         case kPlayerEffectQuake:    return pPlayer->quakeEffect;
@@ -2638,6 +2662,7 @@ void playerEffectSet(PLAYER* pPlayer, int nEffect, int nTime)
     {
         case kPlayerEffectTilt:     pPlayer->tiltEffect = nTime;                        break;
         case kPlayerEffectPain:     pPlayer->painEffect = nTime;                        break;
+        case kPlayerEffectRage:     pPlayer->rageEffect = nTime;                        break; // marius, tempest rage
         case kPlayerEffectBlind:    pPlayer->blindEffect = nTime;                       break;
         case kPlayerEffectPickup:   pPlayer->pickupEffect = nTime;                      break;
         case kPlayerEffectQuake:    pPlayer->quakeEffect = nTime;                       break;

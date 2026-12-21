@@ -3403,6 +3403,18 @@ void UpdateDacs(int nPalette, bool bNoTint)
             nGreen -= ClipHigh(gView->painEffect, 85)*3;
             nBlue -= ClipHigh(gView->painEffect, 85)*3;
 
+            // marius
+            // tempest rage
+            if (!VanillaMode())
+            {
+                int nRage = ClipHigh(gView->rageEffect, 90);
+
+                // maroon / dark blood
+                nGreen -= nRage * 2;
+                nBlue  -= nRage * 4;
+            }
+            // end marius
+
             nRed -= gView->blindEffect;
             nGreen -= gView->blindEffect;
             nBlue -= gView->blindEffect;
@@ -3440,6 +3452,18 @@ void UpdateDacs(int nPalette, bool bNoTint)
                 nRed += ClipHigh(gView->painEffect, 85)*2;
                 nGreen -= ClipHigh(gView->painEffect, 85)*3;
                 nBlue -= ClipHigh(gView->painEffect, 85)*3;
+
+                // marius
+                // tempest rage
+                if (!VanillaMode())
+                {
+                    int nRage = ClipHigh(gView->rageEffect, 90);
+
+                    // maroon / dark blood
+                    nGreen -= nRage * 2;
+                    nBlue  -= nRage * 4;
+                }
+                // end marius
 
                 nRed -= gView->blindEffect;
                 nGreen -= gView->blindEffect;
