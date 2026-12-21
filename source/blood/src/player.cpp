@@ -1515,11 +1515,13 @@ void PickUp(PLAYER *pPlayer, spritetype *pSprite)
             if (pickedUp && customMsg == -1) 
             {
                 const char *pItemText = gItemText[nType - kItemBase];
-                if (nType == kItemTwoGuns) // replace guns akimbo pickup text
+                if (nType == kItemTwoGuns) // replace guns akimbo pickup text and show rage effect
+                {
                     pItemText = "Tempest";
+                    pPlayer->rageEffect = 250;
+                }
                 sprintf(buffer, "Picked up %s", pItemText);
             }
-            pPlayer->rageEffect = 250;
         }
         // end marius
     
