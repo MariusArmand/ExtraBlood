@@ -1406,12 +1406,18 @@ char PickupWeapon(PLAYER *pPlayer, spritetype *pWeapon) {
 
     if (!VanillaMode() && !pPlayer->hasDoubleWeapon[nWeaponType] && pPlayer->hasWeapon[nWeaponType])
     {
-        pPlayer->hasDoubleWeapon[nWeaponType] = 1;
-        pPlayer->hasDualWieldToggled[nWeaponType] = 1;
-        if (pPlayer->curWeapon == nWeaponType)
+        if ((nWeaponType == kWeaponFlare)
+            || (nWeaponType == kWeaponShotgun)
+            || (nWeaponType == kWeaponTommy)
+            || (nWeaponType == kWeaponTesla))
         {
-            pPlayer->input.newWeapon = pPlayer->curWeapon;
-            WeaponRaise(pPlayer);
+            pPlayer->hasDoubleWeapon[nWeaponType] = 1;
+            pPlayer->hasDualWieldToggled[nWeaponType] = 1;
+            if (pPlayer->curWeapon == nWeaponType)
+            {
+                pPlayer->input.newWeapon = pPlayer->curWeapon;
+                WeaponRaise(pPlayer);
+            }
         }
     }
     // end marius
@@ -1446,20 +1452,17 @@ char PickupWeapon(PLAYER *pPlayer, spritetype *pWeapon) {
         pPlayer->ammoCount[nAmmoType] = ClipHigh(pPlayer->ammoCount[nAmmoType]+pWeaponItemData->count, gAmmoInfo[nAmmoType].max);
     // marius
     // gunslinger mode
-    // dual wield again when having enough ammo
+    // dual wield again when having enough ammo (only needed for shotgun)
     if (!VanillaMode())
     {
-        switch (pPlayer->curWeapon) {
-        case kWeaponShotgun:
-            if (pPlayer->hasDualWieldToggled[pPlayer->curWeapon])
+        if ((pPlayer->hasDualWieldToggled[pPlayer->curWeapon])
+            && (pPlayer->curWeapon == kWeaponShotgun))
+        {
+            if (pPlayer->ammoCount[nAmmoType] >= 4 && nPrevAmmoCount < 4 && nAmmoType == 2)
             {
-                if (pPlayer->ammoCount[nAmmoType] >= 4 && nPrevAmmoCount < 4 && nAmmoType == 2)
-                {
-                    pPlayer->input.newWeapon = pPlayer->curWeapon;
-                    WeaponRaise(pPlayer);
-                }
+                pPlayer->input.newWeapon = pPlayer->curWeapon;
+                WeaponRaise(pPlayer);
             }
-            break;
         }
     }
     //end marius
